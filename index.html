@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaris Sekolah - Sistem Peminjaman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .login-gradient-bg {
+             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Hide sections by default */
+        .page, .app-section, .admin-section {
+            display: none;
+        }
+        .page.active, .app-section.active, .admin-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-md z-50 transform translate-x-full transition-transform duration-300">
+        <p id="toast-message">Aksi berhasil!</p>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="page active min-h-screen flex items-center justify-center p-4 login-gradient-bg">
+        <div class="w-full max-w-md">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-8">
+                <div class="flex justify-center mb-6">
+                    <div class="bg-white text-blue-600 p-3 rounded-full shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-archive"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">Inventaris Sekolah</h2>
+                <p class="text-center text-gray-500 mb-8">Sistem Peminjaman Barang</p>
+
+                <div class="mb-4 border-b border-gray-200">
+                    <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="login-tab" role="tablist">
+                        <li class="mr-2" role="presentation">
+                            <button class="inline-block p-4 border-b-2 rounded-t-lg" id="peminjam-tab" type="button" role="tab">Peminjam</button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button class="inline-block p-4 border-b-2 rounded-t-lg" id="admin-tab" type="button" role="tab">Admin</button>
+                        </li>
+                    </ul>
+                </div>
+                <div id="login-tab-content">
+                    <!-- Peminjam Login Form -->
+                    <div id="peminjam-login" role="tabpanel">
+                        <form id="peminjam-form">
+                            <div class="mb-4">
+                                <label for="nama-peminjam" class="block text-sm font-medium text-gray-600 mb-1">Nama Lengkap</label>
+                                <input type="text" id="nama-peminjam" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Masukkan nama Anda" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="id-peminjam" class="block text-sm font-medium text-gray-600 mb-1">NIS / NIP</label>
+                                <input type="text" id="id-peminjam" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Nomor Induk Siswa/Pegawai" required>
+                            </div>
+                            <div class="mb-6">
+                                <label for="role-peminjam" class="block text-sm font-medium text-gray-600 mb-1">Peran</label>
+                                <select id="role-peminjam" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 form-select" required>
+                                    <option value="Siswa">Siswa</option>
+                                    <option value="Guru">Guru</option>
+                                    <option value="Staf">Staf</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 text-white py-2.5 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300">Login sebagai Peminjam</button>
+                        </form>
+                    </div>
+                    <!-- Admin Login Form -->
+                    <div id="admin-login" class="hidden" role="tabpanel">
+                         <form id="admin-form">
+                            <div class="mb-4">
+                                <label for="username-admin" class="block text-sm font-medium text-gray-600 mb-1">Username</label>
+                                <input type="text" id="username-admin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" value="admin" required>
+                            </div>
+                            <div class="mb-6">
+                                <label for="password-admin" class="block text-sm font-medium text-gray-600 mb-1">Password</label>
+                                <input type="password" id="password-admin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" value="password" required>
+                                <p class="text-xs text-gray-400 mt-1">Hint: admin / password</p>
+                            </div>
+                            <button type="submit" class="w-full bg-gray-800 text-white py-2.5 rounded-lg font-semibold hover:bg-gray-900 transition duration-300">Login sebagai Admin</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Page -->
+    <div id="main-app" class="page">
+        <div class="flex h-screen bg-gray-100">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-white shadow-md hidden md:block">
+                <div class="p-6">
+                     <div class="flex items-center mb-8">
+                        <div class="bg-blue-600 text-white p-2 rounded-lg mr-3">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-archive"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+                        </div>
+                        <h1 class="text-xl font-bold">Inventaris App</h1>
+                    </div>
+                    <div class="bg-blue-50 rounded-lg p-4 mb-8">
+                        <p class="font-bold text-blue-800" id="user-name-display">Nama Pengguna</p>
+                        <p class="text-sm text-blue-600" id="user-role-display">Peran Pengguna</p>
+                    </div>
+                    <!-- Navigation will be injected by JS -->
+                    <nav id="sidebar-nav"></nav>
+                </div>
+                <div class="p-6 absolute bottom-0 w-64">
+                    <button id="logout-btn" class="w-full flex items-center justify-center p-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors">
+                       <i data-lucide="log-out"></i> <span class="ml-3">Logout</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 overflow-y-auto">
+                <div class="p-6 md:p-8">
+                    <!-- App Content Sections for Peminjam -->
+                    <div id="app-content-user">
+                        <section id="inventaris-section" class="app-section active">
+                            <h2 class="text-3xl font-bold mb-6">Daftar Inventaris Barang</h2>
+                            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                                <div class="relative flex-grow">
+                                    <input type="text" id="search-input" placeholder="Cari barang..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                                <select id="category-filter" class="border rounded-lg px-4 py-2 form-select focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="all">Semua Kategori</option>
+                                    <option value="Elektronik">Elektronik</option>
+                                    <option value="Olahraga">Olahraga</option>
+                                    <option value="Laboratorium">Laboratorium</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                                <select id="status-filter" class="border rounded-lg px-4 py-2 form-select focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="all">Semua Status</option>
+                                    <option value="Tersedia">Tersedia</option>
+                                    <option value="Dipinjam">Dipinjam</option>
+                                </select>
+                            </div>
+                            <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                        </section>
+                        <section id="peminjaman-section" class="app-section">
+                            <h2 class="text-3xl font-bold mb-6">Form Peminjaman Barang</h2>
+                            <div class="bg-white p-8 rounded-2xl shadow-lg max-w-2xl mx-auto">
+                                <form id="borrow-form"></form>
+                            </div>
+                        </section>
+                        <section id="kontak-section" class="app-section">
+                             <h2 class="text-3xl font-bold mb-6">Tanya Admin</h2>
+                             <div class="bg-white p-8 rounded-2xl shadow-lg max-w-2xl mx-auto">
+                                <p class="text-gray-600 mb-6 text-center">Punya pertanyaan atau butuh bantuan? Hubungi admin melalui kontak di bawah ini atau kirim pesan langsung.</p>
+                                <div class="flex items-center justify-center space-x-8 mb-8">
+                                    <div class="text-center">
+                                        <i data-lucide="phone" class="mx-auto text-blue-600 mb-2"></i>
+                                        <h4 class="font-semibold">Telepon</h4>
+                                        <p class="text-gray-500">+62 123 4567 890</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <i data-lucide="mail" class="mx-auto text-blue-600 mb-2"></i>
+                                        <h4 class="font-semibold">Email</h4>
+                                        <p class="text-gray-500">admin@sekolah.id</p>
+                                    </div>
+                                </div>
+                                 <form id="contact-admin-form">
+                                    <div class="mb-4">
+                                        <label for="contact-subject" class="block text-sm font-medium text-gray-600 mb-1">Subjek</label>
+                                        <input type="text" id="contact-subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="cth: Laporan kerusakan barang" required>
+                                    </div>
+                                    <div class="mb-6">
+                                        <label for="contact-message" class="block text-sm font-medium text-gray-600 mb-1">Pesan Anda</label>
+                                        <textarea id="contact-message" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tuliskan pesan Anda di sini..." required></textarea>
+                                    </div>
+                                    <div class="text-right">
+                                        <button type="submit" class="px-8 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">Kirim Pesan</button>
+                                    </div>
+                                 </form>
+                             </div>
+                        </section>
+                    </div>
+
+                     <!-- App Content Sections for Admin -->
+                    <div id="app-content-admin">
+                        <section id="admin-dashboard-section" class="admin-section active">
+                             <h2 class="text-3xl font-bold mb-6">Dasbor Admin</h2>
+                             <!-- Stats Cards -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div class="bg-white p-6 rounded-xl shadow-md flex items-center">
+                                    <div class="bg-blue-100 text-blue-600 p-3 rounded-full mr-4"><i data-lucide="archive"></i></div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Total Barang</p>
+                                        <p id="total-items-stat" class="text-2xl font-bold">0</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md flex items-center">
+                                    <div class="bg-green-100 text-green-600 p-3 rounded-full mr-4"><i data-lucide="check-circle"></i></div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Barang Tersedia</p>
+                                        <p id="available-items-stat" class="text-2xl font-bold">0</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md flex items-center">
+                                    <div class="bg-red-100 text-red-600 p-3 rounded-full mr-4"><i data-lucide="arrow-right-left"></i></div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Barang Dipinjam</p>
+                                        <p id="borrowed-items-stat" class="text-2xl font-bold">0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Currently Borrowed Table -->
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-4">Barang yang Sedang Dipinjam</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left">
+                                        <thead>
+                                            <tr class="border-b">
+                                                <th class="p-3">Nama Barang</th>
+                                                <th class="p-3">Peminjam</th>
+                                                <th class="p-3">Tgl Kembali</th>
+                                                <th class="p-3">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="currently-borrowed-table">
+                                            <!-- Data will be injected here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                        <section id="admin-manage-section" class="admin-section">
+                           <h2 class="text-3xl font-bold mb-6">Kelola Inventaris</h2>
+                           <div id="admin-inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                        </section>
+                        <section id="admin-pesan-section" class="admin-section">
+                           <h2 class="text-3xl font-bold mb-6">Kotak Masuk Pesan</h2>
+                           <div id="admin-messages-container" class="space-y-4">
+                                <!-- Messages will be rendered here -->
+                           </div>
+                        </section>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DATA ---
+        const mockInventory = [
+            { id: 1, name: 'Proyektor InFocus', category: 'Elektronik', status: 'Tersedia', borrower: null },
+            { id: 2, name: 'Laptop Dell XPS 15', category: 'Elektronik', status: 'Dipinjam', borrower: { name: 'Budi Santoso', id: '12345', borrowDate: '2025-10-01', returnDate: '2025-10-05' } },
+            { id: 3, name: 'Bola Basket', category: 'Olahraga', status: 'Tersedia', borrower: null },
+            { id: 4, name: 'Mikroskop Binokuler', category: 'Laboratorium', status: 'Tersedia', borrower: null },
+            { id: 5, name: 'Gitar Akustik', category: 'Lainnya', status: 'Tersedia', borrower: null },
+            { id: 6, name: 'Speaker Portable', category: 'Elektronik', status: 'Dipinjam', borrower: { name: 'Citra Lestari', id: '54321', borrowDate: '2025-10-02', returnDate: '2025-10-04' } },
+            { id: 7, name: 'Net Badminton', category: 'Olahraga', status: 'Tersedia', borrower: null },
+            { id: 8, name: 'Tabung Reaksi Set', category: 'Laboratorium', status: 'Tersedia', borrower: null },
+            { id: 9, name: 'Kamera DSLR Canon', category: 'Elektronik', status: 'Tersedia', borrower: null },
+        ];
+        let mockMessages = [
+            { id: 1, from: 'Budi Santoso', subject: 'Proyektor Mati', message: 'Pak, proyektor di ruang A tiba-tiba mati saat sedang digunakan. Mohon bantuannya.', read: false, date: '2025-10-02' },
+            { id: 2, from: 'Siti Aminah', subject: 'Izin Pinjam Bola Voli', message: 'Assalamualaikum, kami dari tim voli putri izin meminjam bola untuk latihan besok sore. Terima kasih.', read: true, date: '2025-10-01' }
+        ];
+        let currentUser = null;
+
+        // --- ELEMENTS ---
+        const pages = document.querySelectorAll('.page');
+        const userContent = document.getElementById('app-content-user');
+        const adminContent = document.getElementById('app-content-admin');
+        const appSections = document.querySelectorAll('.app-section');
+        const adminSections = document.querySelectorAll('.admin-section');
+        const sidebarNav = document.getElementById('sidebar-nav');
+        
+        // Login elements
+        const peminjamTab = document.getElementById('peminjam-tab');
+        const adminTab = document.getElementById('admin-tab');
+        const peminjamLogin = document.getElementById('peminjam-login');
+        const adminLogin = document.getElementById('admin-login');
+        const peminjamForm = document.getElementById('peminjam-form');
+        const adminForm = document.getElementById('admin-form');
+        
+        // Main App elements
+        const userNameDisplay = document.getElementById('user-name-display');
+        const userRoleDisplay = document.getElementById('user-role-display');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // User elements
+        const inventoryGrid = document.getElementById('inventory-grid');
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+        const statusFilter = document.getElementById('status-filter');
+        const borrowFormContainer = document.querySelector('#peminjaman-section div');
+        const borrowForm = document.getElementById('borrow-form');
+        const contactForm = document.getElementById('contact-admin-form');
+
+        // Admin elements
+        const totalItemsStat = document.getElementById('total-items-stat');
+        const availableItemsStat = document.getElementById('available-items-stat');
+        const borrowedItemsStat = document.getElementById('borrowed-items-stat');
+        const currentlyBorrowedTable = document.getElementById('currently-borrowed-table');
+        const adminInventoryGrid = document.getElementById('admin-inventory-grid');
+        const adminMessagesContainer = document.getElementById('admin-messages-container');
+
+        // Toast
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // --- FUNCTIONS ---
+        const showPage = (pageId) => {
+            pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+            const body = document.querySelector('body');
+            body.classList.toggle('gradient-bg', pageId === 'main-app');
+            body.classList.toggle('login-gradient-bg', pageId === 'login-page');
+        };
+
+        const showToast = (message, isError = false) => {
+            toastMessage.textContent = message;
+            toast.classList.toggle('bg-green-500', !isError);
+            toast.classList.toggle('bg-red-500', isError);
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => toast.classList.add('translate-x-full'), 3000);
+        };
+
+        const showSection = (sectionId) => {
+            const sections = currentUser.role === 'Admin' ? adminSections : appSections;
+            sections.forEach(s => s.classList.remove('active'));
+            
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            sidebarNav.querySelectorAll('.nav-link').forEach(l => {
+                const linkSectionId = l.getAttribute('href').substring(1) + '-section';
+                const isActive = linkSectionId === sectionId;
+                l.classList.toggle('bg-blue-100', isActive);
+                l.classList.toggle('text-blue-600', isActive);
+                l.classList.toggle('font-semibold', isActive);
+            });
+        };
+        
+        const updateMessageBadge = () => {
+            const unreadCount = mockMessages.filter(m => !m.read).length;
+            const badge = document.getElementById('message-badge');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.classList.toggle('hidden', unreadCount === 0);
+            }
+        };
+
+        const renderNav = (role) => {
+            sidebarNav.innerHTML = '';
+            let navItems;
+            if (role === 'Admin') {
+                navItems = `
+                    <a href="#admin-dashboard" class="nav-link flex items-center p-3 text-gray-600 hover:bg-blue-50 rounded-lg transition-colors">
+                        <i data-lucide="bar-chart-3"></i><span class="ml-3">Dasbor</span>
+                    </a>
+                    <a href="#admin-manage" class="nav-link flex items-center p-3 text-gray-600 hover:bg-blue-50 rounded-lg transition-colors mt-2">
+                       <i data-lucide="clipboard-list"></i><span class="ml-3">Kelola Barang</span>
+                    </a>
+                    <a href="#admin-pesan" class="nav-link flex items-center p-3 text-gray-600 hover:bg-blue-50 rounded-lg transition-colors mt-2">
+                       <i data-lucide="mail"></i><span class="ml-3">Pesan</span>
+                       <span id="message-badge" class="ml-auto bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+                    </a>`;
+            } else {
+                navItems = `
+                    <a href="#inventaris" class="nav-link flex items-center p-3 text-gray-600 hover:bg-blue-50 rounded-lg transition-colors">
+                        <i data-lucide="layout-grid"></i><span class="ml-3">Daftar Inventaris</span>
+                    </a>
+                     <a href="#kontak" class="nav-link flex items-center p-3 text-gray-600 hover:bg-blue-50 rounded-lg transition-colors mt-2">
+                        <i data-lucide="message-square-heart"></i><span class="ml-3">Tanya Admin</span>
+                    </a>`;
+            }
+            sidebarNav.innerHTML = navItems;
+            lucide.createIcons();
+            sidebarNav.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = e.currentTarget.getAttribute('href').substring(1) + '-section';
+                    showSection(sectionId);
+                });
+            });
+            const firstLink = sidebarNav.querySelector('.nav-link');
+            if (firstLink) {
+                 showSection(firstLink.getAttribute('href').substring(1) + '-section');
+            }
+        };
+
+        const renderUserInventory = () => {
+            inventoryGrid.innerHTML = '';
+            const searchTerm = searchInput.value.toLowerCase();
+            const filtered = mockInventory.filter(item => 
+                item.name.toLowerCase().includes(searchTerm) &&
+                (categoryFilter.value === 'all' || item.category === categoryFilter.value) &&
+                (statusFilter.value === 'all' || item.status === statusFilter.value)
+            );
+            if(filtered.length === 0) {
+                 inventoryGrid.innerHTML = `<div class="col-span-full text-center py-10"><i data-lucide="folder-search" class="mx-auto h-16 w-16 text-gray-400"></i><p class="mt-4 text-gray-500">Barang tidak ditemukan.</p></div>`;
+                 lucide.createIcons(); return;
+            }
+            filtered.forEach(item => {
+                const statusClass = item.status === 'Tersedia' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                const buttonDisabled = item.status === 'Dipinjam' ? 'disabled' : '';
+                const buttonClass = item.status === 'Dipinjam' ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700';
+                const card = `
+                    <div class="bg-white rounded-xl shadow-md p-4 flex flex-col justify-between transition-transform hover:scale-105 duration-300">
+                        <div>
+                            <p class="text-sm font-medium text-blue-600">${item.category}</p>
+                            <h3 class="font-bold text-lg mt-1 truncate">${item.name}</h3>
+                        </div>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-xs font-semibold px-2 py-1 rounded-full ${statusClass}">${item.status}</span>
+                            <button class="borrow-btn text-white text-sm font-semibold px-4 py-2 rounded-lg ${buttonClass}" data-item-id="${item.id}" ${buttonDisabled}>Pinjam</button>
+                        </div>
+                    </div>`;
+                inventoryGrid.insertAdjacentHTML('beforeend', card);
+            });
+        };
+        
+        const renderAdminInventory = () => {
+            adminInventoryGrid.innerHTML = '';
+            mockInventory.forEach(item => {
+                const isBorrowed = item.status === 'Dipinjam';
+                const card = `
+                <div class="bg-white rounded-xl shadow-md p-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-lg truncate">${item.name}</h3>
+                        ${isBorrowed ? `
+                            <div class="mt-2 text-sm bg-orange-50 p-2 rounded-lg">
+                                <p class="font-semibold text-orange-800">Dipinjam oleh:</p>
+                                <p class="text-gray-600">${item.borrower.name}</p>
+                                <p class="text-gray-500 text-xs">Kembali: ${item.borrower.returnDate}</p>
+                            </div>` 
+                            : `<p class="mt-2 text-sm text-green-700 font-semibold">Status: Tersedia</p>`
+                        }
+                    </div>
+                    <div class="flex justify-end gap-2 mt-4">
+                        <button class="text-gray-500 hover:text-blue-600 p-2"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                        <button class="text-gray-500 hover:text-red-600 p-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>`;
+                adminInventoryGrid.insertAdjacentHTML('beforeend', card);
+            });
+            lucide.createIcons();
+        };
+
+        const renderAdminDashboard = () => {
+            const total = mockInventory.length;
+            const borrowed = mockInventory.filter(i => i.status === 'Dipinjam');
+            const available = total - borrowed.length;
+            totalItemsStat.textContent = total;
+            availableItemsStat.textContent = available;
+            borrowedItemsStat.textContent = borrowed.length;
+
+            currentlyBorrowedTable.innerHTML = '';
+            if (borrowed.length === 0) {
+                currentlyBorrowedTable.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500">Tidak ada barang yang sedang dipinjam.</td></tr>`;
+                return;
+            }
+            borrowed.forEach(item => {
+                 const isOverdue = new Date(item.borrower.returnDate) < new Date();
+                 const statusClass = isOverdue ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800';
+                 const statusText = isOverdue ? 'Terlambat' : 'Dipinjam';
+                 const row = `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3 font-medium">${item.name}</td>
+                        <td class="p-3">${item.borrower.name}</td>
+                        <td class="p-3">${item.borrower.returnDate}</td>
+                        <td class="p-3"><span class="text-xs font-semibold px-2 py-1 rounded-full ${statusClass}">${statusText}</span></td>
+                    </tr>`;
+                currentlyBorrowedTable.insertAdjacentHTML('beforeend', row);
+            });
+        };
+
+        const renderAdminMessages = () => {
+            adminMessagesContainer.innerHTML = '';
+            if (mockMessages.length === 0) {
+                adminMessagesContainer.innerHTML = `<div class="text-center py-10"><i data-lucide="inbox" class="mx-auto h-16 w-16 text-gray-400"></i><p class="mt-4 text-gray-500">Tidak ada pesan.</p></div>`;
+                lucide.createIcons();
+                return;
+            }
+            mockMessages.sort((a, b) => a.read - b.read);
+
+            mockMessages.forEach(msg => {
+                const readClass = msg.read ? 'bg-white' : 'bg-blue-50 border-l-4 border-blue-500';
+                const card = `
+                    <div class="rounded-lg shadow-md p-5 ${readClass}">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-bold text-gray-800">${msg.subject}</p>
+                                <p class="text-sm text-gray-500">Dari: ${msg.from} &bull; ${msg.date}</p>
+                            </div>
+                            ${!msg.read ? `<button data-msg-id="${msg.id}" class="mark-as-read-btn text-sm text-blue-600 hover:underline">Tandai dibaca</button>` : `<span class="text-sm text-green-600 font-semibold">Sudah Dibaca</span>`}
+                        </div>
+                        <p class="mt-4 text-gray-700">${msg.message}</p>
+                    </div>
+                `;
+                adminMessagesContainer.insertAdjacentHTML('beforeend', card);
+            });
+        };
+
+        const handleLogin = (name, id, role) => {
+            currentUser = { name, id, role };
+            userNameDisplay.textContent = currentUser.name;
+            userRoleDisplay.textContent = currentUser.role;
+            
+            userContent.style.display = role === 'Admin' ? 'none' : 'block';
+            adminContent.style.display = role === 'Admin' ? 'block' : 'none';
+            
+            renderNav(role);
+
+            if (role === 'Admin') {
+                renderAdminDashboard();
+                renderAdminInventory();
+                renderAdminMessages();
+                updateMessageBadge();
+            } else {
+                renderUserInventory();
+            }
+            showPage('main-app');
+        };
+
+        // --- EVENT LISTENERS ---
+        peminjamTab.addEventListener('click', () => {
+            peminjamTab.classList.add('border-indigo-500', 'text-indigo-600');
+            adminTab.classList.remove('border-indigo-500', 'text-indigo-600');
+            peminjamLogin.classList.remove('hidden');
+            adminLogin.classList.add('hidden');
+        });
+        adminTab.addEventListener('click', () => {
+            adminTab.classList.add('border-indigo-500', 'text-indigo-600');
+            peminjamTab.classList.remove('border-indigo-500', 'text-indigo-600');
+            adminLogin.classList.remove('hidden');
+            peminjamLogin.classList.add('hidden');
+        });
+        peminjamTab.click(); 
+
+        peminjamForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleLogin(
+                document.getElementById('nama-peminjam').value,
+                document.getElementById('id-peminjam').value,
+                document.getElementById('role-peminjam').value
+            );
+        });
+        adminForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('username-admin').value === 'admin' && document.getElementById('password-admin').value === 'password') {
+                handleLogin('Admin Sekolah', 'ADM-001', 'Admin');
+            } else {
+                showToast('Username atau password admin salah!', true);
+            }
+        });
+        
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            peminjamForm.reset();
+            adminForm.reset();
+            showPage('login-page');
+        });
+
+        // User listeners
+        searchInput.addEventListener('input', renderUserInventory);
+        categoryFilter.addEventListener('change', renderUserInventory);
+        statusFilter.addEventListener('change', renderUserInventory);
+
+        inventoryGrid.addEventListener('click', (e) => {
+            if (e.target.classList.contains('borrow-btn')) {
+                const item = mockInventory.find(i => i.id == e.target.dataset.itemId);
+                borrowForm.innerHTML = `
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Nama Barang</label>
+                            <input type="text" value="${item.name}" class="w-full px-4 py-2 bg-gray-100 border rounded-lg" readonly>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Nama Peminjam</label>
+                                <input type="text" value="${currentUser.name}" class="w-full px-4 py-2 bg-gray-100 border rounded-lg" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">NIS / NIP</label>
+                                <input type="text" value="${currentUser.id}" class="w-full px-4 py-2 bg-gray-100 border rounded-lg" readonly>
+                            </div>
+                        </div>
+                         <div class="grid md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="borrow-date" class="block text-sm font-medium text-gray-600 mb-1">Tanggal Pinjam</label>
+                                <input type="date" id="borrow-date" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2" required>
+                            </div>
+                            <div>
+                                <label for="return-date" class="block text-sm font-medium text-gray-600 mb-1">Tanggal Kembali</label>
+                                <input type="date" id="return-date" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2" required>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-4"><button type="button" class="px-6 py-2 bg-gray-200 rounded-lg hover:bg-gray-300" id="cancel-borrow">Batal</button><button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Ajukan</button></div>
+                    `;
+                 document.getElementById('cancel-borrow').addEventListener('click', () => showSection('inventaris-section'));
+                 borrowForm.addEventListener('submit', (ev) => {
+                    ev.preventDefault();
+                    item.status = 'Dipinjam';
+                    item.borrower = { name: currentUser.name, id: currentUser.id, borrowDate: ev.target.querySelector('#borrow-date').value, returnDate: ev.target.querySelector('#return-date').value };
+                    showToast(`Pengajuan peminjaman ${item.name} berhasil!`);
+                    renderUserInventory();
+                    showSection('inventaris-section');
+                });
+                showSection('peminjaman-section');
+            }
+        });
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newMsg = {
+                id: mockMessages.length + 1,
+                from: currentUser.name,
+                subject: document.getElementById('contact-subject').value,
+                message: document.getElementById('contact-message').value,
+                read: false,
+                date: new Date().toISOString().split('T')[0]
+            };
+            mockMessages.push(newMsg);
+            
+            showToast('Pesan Anda berhasil terkirim ke Admin!');
+            contactForm.reset();
+            showSection('inventaris-section');
+        });
+
+        // Admin Listeners
+        adminMessagesContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('mark-as-read-btn')) {
+                const msgId = e.target.dataset.msgId;
+                const message = mockMessages.find(m => m.id == msgId);
+                if (message) {
+                    message.read = true;
+                    renderAdminMessages();
+                    updateMessageBadge();
+                }
+            }
+        });
+
+        lucide.createIcons();
+    });
+    </script>
+</body>
+</html>
+
